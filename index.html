@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>مراجعة الاختبار النهائي: صيانة الحاسب</title>
+<title>مراجعة الاختبار النهائي: تجميع الحاسب وتشغيلة</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:search" content="موقع مراجعة عربي للاختبار النهائي في مادة صيانة الحاسب (ITE v7.0)، الفصول 1 و3 و4 و7 و8 و9 و13. شرح مفصل بالصور من الشرائح، كويزات بين الأقسام، اختبار لكل فصل واختبار شامل، وأسئلة سيناريو وعلل بإجابات نموذجية. تصميم يشبه دليل الفني.">
+<meta name="claude:search" content="موقع مراجعة عربي للاختبار النهائي في مادة تجميع الحاسب وتشغيلة (ITE v7.0)، الفصول 1 و3 و4 و7 و8 و9 و13. شرح مفصل بالصور من الشرائح، كويزات بين الأقسام، اختبار لكل فصل واختبار شامل، وأسئلة سيناريو وعلل بإجابات نموذجية. تصميم يشبه دليل الفني.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <style>
 :root{--bg:#eef1f4;--card:#fff;--ink:#1a2330;--mut:#5a6677;--line:#d5dbe3;--pri:#1f4e8c;--pris:#e3edf9;--yel:#f2b705;--yels:#fff6d6;--ok:#17794a;--oks:#dff5e8;--no:#b3261e;--nos:#fde7e5;--w:#fff;--alt:#f6f8fa;--hd:#1a2330;--hdt:#fff;--prt:#1f4e8c;--okt:#0f4f30;--not:#7a1812;--r:10px;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -162,7 +162,7 @@ function bindSc(root){root.querySelectorAll('.sc').forEach(e=>e.querySelector('.
 function lightbox(){app.onclick=e=>{if(e.target.tagName=='IMG'&&e.target.closest('figure')){const l=$(`<div class="lb"><img src="${e.target.src}" alt=""></div>`).firstChild;l.onclick=()=>l.remove();document.body.appendChild(l)}}}
 function home(){
  tt.textContent='مراجعة الاختبار النهائي';hb.hidden=true;
- app.innerHTML=`<div class="hero"><h1>مراجعة صيانة الحاسب</h1><p>شرح مبسط بالصور من الشرائح، كويزات بين الأقسام، اختبار لكل فصل، وأسئلة سيناريو وعلل.</p><span class="chip">الاختبار: الاثنين 12/7/1448 الساعة 11 حضورياً</span></div>
+ app.innerHTML=`<div class="hero"><h1>مراجعة تجميع الحاسب وتشغيلة</h1><p>شرح مبسط بالصور من الشرائح، كويزات بين الأقسام، اختبار لكل فصل، وأسئلة سيناريو وعلل.</p><span class="chip">الاختبار: الاثنين 12/7/1448 الساعة 11 حضورياً</span></div>
  <div class="warn"><b>تنبيه:</b> هذا نموذج مراجعة للاختبار، ولا يمنع من مذاكرتك من المقرر. وأخلي مسؤوليتي عنه، فالمرجع الأساسي هو المقرر وشرائح الدكتور.</div>
  <div class="grid">${CH.map((c,i)=>`<button class="cc" onclick="go('c${i}')"><strong>${c.t}</strong><span>${c.d}</span><small>${c.qs.length} سؤال · ${c.s.length} أقسام</small></button>`).join('')}
  <button class="cc all" onclick="go('all')"><strong>اختبرني في كل الفصول</strong><span>40 سؤالاً عشوائياً من الفصول السبعة، وتتغير كل مرة.</span></button>
