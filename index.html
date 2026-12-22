@@ -233,7 +233,8 @@ function home(){
  <div class="cd" id="cd"></div>
  <div class="warn"><b>تنبيه:</b> هذا نموذج مراجعة للاختبار، ولا يمنع من مذاكرتك من المقرر. وأخلي مسؤوليتي عنه، فالمرجع الأساسي هو المقرر وشرائح الدكتور.</div>
  <div class="grid">${CH.map((c,i)=>`<button class="cc" onclick="go('c${i}')"><strong>${c.t}</strong><span>${c.d}</span><small>${c.qs.length} سؤال · ${c.s.length} أقسام</small></button>`).join('')}
- <button class="cc all" onclick="go('all')"><strong>اختبرني في كل الفصول</strong><span>40 سؤالاً عشوائياً من الفصول السبعة، وتتغير كل مرة.</span></button>
+ <button class="cc all" onclick="go('all')"><strong>اختبرني في كل الفصول</strong><span>40 سؤالاً عشوائياً من أصل ${BANK().length} سؤال، وتتغير كل مرة، وفيها أسئلة بخيارات متشابهة.</span></button>
+  <button class="cc all" onclick="go('conn')"><strong>تدريب: هل يمكنهما الاتصال؟</strong><span>سيناريوهات عنونة: جهازان بعنوان وقناع، هل يتصلان ولماذا؟ مجموعة جديدة كل مرة.</span></button>
  <button class="cc scn" onclick="go('sc')"><strong>سيناريوهات وعلّل ومقالي</strong><span>أسئلة على طريقة الدكتور: هل يركب؟ لماذا؟ وما الحل؟ مع الإجابة النموذجية.</span></button></div>
  <div class="note" style="margin-top:18px">كيف تذاكر: اقرأ القسم، ثم حل الكويز الذي بعده، ثم اختبر الفصل كاملاً. وعند الصور اضغط عليها لتكبيرها.</div>`;
 }
@@ -241,19 +242,19 @@ function chapter(i){
  const c=CH[i];tt.textContent=c.t;hb.hidden=false;
  app.innerHTML=`<h1>${c.t}</h1><div class="note">${c.d}</div><div class="nav2">${c.s.map((s,k)=>`<button class="btn alt" data-k="${k}">${s.t}</button>`).join('')}<button class="btn" data-k="t">اختبار الفصل</button></div>`+
  c.s.map((s,k)=>`<section class="sec" id="s${k}"><h2>${s.t}</h2>${s.b.map(b=>b.quiz?blk({...b,t:'كويز: '+s.t}):blk(b)).join('')}</section>`).join('')+
- `<section class="sec" id="st"><h2>سيناريوهات وعلل الفصل</h2>${c.sc.map(s=>sc(s)).join('')}</section><section class="sec" id="sf"><h2>اختبار الفصل الكامل</h2><div class="qz" id="fin"></div></section><div class="nav2">${i>0?`<button class="btn" onclick="go('c${i-1}')">الفصل السابق</button>`:''}${i<CH.length-1?`<button class="btn" onclick="go('c${i+1}')">الفصل التالي</button>`:''}</div>`;
+ `<section class="sec" id="st"><h2>سيناريوهات وعلل الفصل</h2>${c.scf.map(s=>sc(s)).join('')}</section><section class="sec" id="sf"><h2>اختبار الفصل الكامل</h2><div class="qz" id="fin"></div></section><div class="nav2">${i>0?`<button class="btn" onclick="go('c${i-1}')">الفصل السابق</button>`:''}${i<CH.length-1?`<button class="btn" onclick="go('c${i+1}')">الفصل التالي</button>`:''}</div>`;
  app.querySelectorAll('.nav2 [data-k]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.k=='t'?'sf':'s'+b.dataset.k).scrollIntoView({behavior:'smooth'}));
- app.querySelectorAll('.qz[data-q]').forEach(e=>mkQuiz(e,e.dataset.q.split(',').map(n=>c.qs[+n]),e.dataset.title,false));
- mkQuiz(document.getElementById('fin'),shuf(c.qs),'كل أسئلة الفصل',true);bindSc(app);initTools(app);
+ app.querySelectorAll('.qz[data-q]').forEach(e=>{const l=e.dataset.q.split(',').map(n=>c.qs[+n]).filter(q=>!isSub(q));if(l.length)mkQuiz(e,l,e.dataset.title,false);else e.remove()});
+ mkQuiz(document.getElementById('fin'),shuf(c.qf.concat(c.xq||[])),'كل أسئلة الفصل',true);bindSc(app);initTools(app);
 }
 function allq(){tt.textContent='اختبار شامل';hb.hidden=false;
- const pool=CH.flatMap(c=>c.qs.map(q=>[`<small style="color:var(--prt)">${c.t.split(':')[0]}</small><br>`+q[0],q[1],q[2],q[3]]));
- app.innerHTML=`<h1>اختبار شامل</h1><div class="note">أسئلة عشوائية من كل الفصول. أعد الصفحة للحصول على مجموعة جديدة.</div><div class="qz" id="fin"></div>`;
+ const pool=BANK().map(x=>[`<small style="color:var(--prt)">${x[0]}</small><br>`+x[1],x[2],x[3],x[4]]);
+ app.innerHTML=`<h1>اختبار شامل</h1><div class="note">40 سؤالاً عشوائياً من بنك فيه ${pool.length} سؤال، وبينها أسئلة بخيارات متشابهة قصداً لاختبار انتباهك. أعد الصفحة لمجموعة جديدة.</div><div class="qz" id="fin"></div>`;
  mkQuiz(document.getElementById('fin'),shuf(pool).slice(0,40),'الاختبار الشامل',true)}
 function scen(){tt.textContent='سيناريوهات وعلل';hb.hidden=false;
- app.innerHTML=`<h1>سيناريوهات وعلّل ومقالي</h1><div class="note">فكّر وأجب بنفسك أولاً، ثم اظهر الإجابة. اكتب الإجابة بصيغة: السبب ثم النتيجة ثم الحل.</div>`+CH.map(c=>`<h2>${c.t}</h2>${c.sc.map(s=>sc(s)).join('')}`).join('');bindSc(app)}
+ app.innerHTML=`<h1>سيناريوهات وعلّل ومقالي</h1><div class="note">فكّر وأجب بنفسك أولاً، ثم اظهر الإجابة. اكتب الإجابة بصيغة: السبب ثم النتيجة ثم الحل.</div>`+CH.map(c=>`<h2>${c.t}</h2>${c.scf.map(s=>sc(s)).join('')}`).join('');bindSc(app)}
 function route(){const h=location.hash.slice(1);scrollTo(0,0);setTimeout(()=>{if(!app.querySelector('.foot'))app.insertAdjacentHTML('beforeend','<div class="foot">نموذج مراجعة فقط، ولا يغني عن المذاكرة من المقرر.</div>')},0);
- if(/^c\d$/.test(h)&&CH[+h[1]])chapter(+h[1]);else if(h=='all')allq();else if(h=='sc')scen();else home();pg()}
+ if(/^c\d$/.test(h)&&CH[+h[1]])chapter(+h[1]);else if(h=='all')allq();else if(h=='conn')connq();else if(h=='sc')scen();else home();pg()}
 addEventListener('hashchange',()=>{route();tick()});lightbox();
 const CH=[];
 CH.push({t:'الفصل 1: الشبكات اليوم (Networking Today)',d:'مكونات الشبكة، أنواعها (LAN وWAN وغيرها)، الاتصال بالإنترنت، الشبكة الموثوقة، اتجاهات الشبكات، وأمن الشبكة.',
@@ -1170,6 +1171,77 @@ addq(9,[
 ['الإدخالات في جدول ARP تحفظ في:',['RAM (الذاكرة)','القرص','NVRAM فقط','Flash'],0,'تحفظ في الذاكرة مؤقتاً.'],
 ['صح أم خطأ: IPv6 يستخدم ARP لتحليل العناوين.',['صح','خطأ'],1,'يستخدم Neighbor Discovery.']]);
 CH.forEach(c=>{c.qs=c.qs});
+/* ===== أسئلة إضافية: إزالة الشبكات الفرعية + سيناريوهات الاتصال + بنك الأسئلة ===== */
+const SUBRE=/شبكات فرعية|شبكة فرعية|الشبكات الفرعية|VLSM|Subnet|Block size|قسمت إلى|أنسب بادئة|عدد المضيفين في|\/(2[5-9]|3[0-2])\b/i;
+const isSub=x=>SUBRE.test(Array.isArray(x)?x[0]+' '+x[3]:JSON.stringify(x));
+CH.forEach(c=>{c.qf=c.qs.filter(q=>!isSub(q));c.scf=c.sc.filter(s=>!isSub(s))});
+let sd=11;const rnd=()=>(sd=(sd*1664525+1013904223)%4294967296)/4294967296;
+const shs=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L=s=>`<bdi dir="ltr">${s}</bdi>`;
+const P=s=>{const [i,m]=s.split('/');return{o:i.split('.').map(Number),n:+m,s:i}};
+const nm=o=>(((o[0]*256+o[1])*256+o[2])*256+o[3])>>>0,mk=n=>n?(0xFFFFFFFF<<(32-n))>>>0:0;
+const nt=p=>(nm(p.o)&mk(p.n))>>>0,bc=p=>(nt(p)|(~mk(p.n)>>>0))>>>0;
+const dq=n=>[n>>>24,n>>>16&255,n>>>8&255,n&255].join('.');
+const lc=(a,b)=>((nm(b.o)&mk(a.n))>>>0)==nt(a);
+const CR={same:'نعم، لأنهما في نفس الشبكة',samem:'نعم، رغم اختلاف القناع لأن كل جهاز يرى الآخر داخل شبكته',diff:'لا، لأنهما في شبكتين مختلفتين ولا يوجد راوتر بينهما',mask:'لا، لأن اختلاف القناع يجعل أحدهما يرى الآخر خارج شبكته',dup:'لا، لأن العنوانين متطابقان (تعارض عناوين)',res:'لا، لأن أحد العنوانين هو عنوان الشبكة أو البث'};
+const YL=['نعم، لأن القناع متطابق في الجهازين','نعم، لأن العنوانين يبدآن بنفس الأرقام الأولى'];
+const CT={same:'الشبكتان متطابقتان فيتصلان مباشرة دون راوتر.',samem:'عنوان كل جهاز يقع ضمن نطاق قناع الآخر، فاختلاف القناع لا يمنع الاتصال هنا.',diff:'اختلاف الشبكة يحتاج راوتراً أو بوابة، ولا يوجد.',mask:'القناعان المختلفان يجعلان أحد الجهازين يعدّ الآخر في شبكة بعيدة فيرسل الرد للبوابة وهي غير موجودة.',dup:'لا يمكن لجهازين استخدام عنوان IP واحد.',res:'أول عنوان في الشبكة هو عنوان الشبكة وآخرها البث، ولا يُعطى أي منهما لجهاز.'};
+function mkConn(sp,i){const A=P(sp[1]),B=P(sp[2]);let k;
+ if(A.s==B.s)k='dup';else if([A,B].some(p=>nm(p.o)==nt(p)||nm(p.o)==bc(p)))k='res';
+ else if(lc(A,B)&&lc(B,A))k=A.n==B.n?'same':'samem';else k=A.n==B.n?'diff':(lc(A,B)||lc(B,A)?'mask':'diff');
+ const no=!/^same/.test(k),f2=no&&i%2==0,NO=['diff','mask','dup','res'].filter(x=>x!=k).map(x=>CR[x]);let w;
+ if(f2)w=NO;else if(no)w=[YL[Math.floor(rnd()*2)],...shs(NO).slice(0,2)];else w=shs(['diff','mask','dup','res'].map(x=>CR[x])).slice(0,3);
+ const q=`قسم شبكته ${L(sp[0])}، وفيه pc-1 (${L(sp[1])}) وpc-2 (${L(sp[2])}). `+(f2?'لا يستطيع الجهازان الاتصال ببعضهما. ما السبب؟':'هل يمكنهما الاتصال ببعضهما؟ اختر الإجابة مع السبب:');
+ return [q,[CR[k],...w],0,`شبكة pc-1: ${L(dq(nt(A))+'/'+A.n)}، وشبكة pc-2: ${L(dq(nt(B))+'/'+B.n)}. ${CT[k]}`]}
+const S=[];[[1,2],[10,20],[5,50],[3,30],[100,101]].forEach(([x,y])=>{const b='192.168.'+x,c='192.168.'+y;
+ S.push([b+'.0/24',b+'.10/24',c+'.11/24'],[b+'.0/24',b+'.10/24',b+'.20/24'],[b+'.0/24',b+'.10/24',b+'.20/16'],[b+'.0/24',b+'.10/24',c+'.11/16'],[b+'.0/24',b+'.10/24',b+'.10/24'],[b+'.0/24',b+'.10/24',b+'.255/24'],['192.168.0.0/16',b+'.10/16',c+'.11/16'],[b+'.0/24',b+'.10/24',c+'.11/8'])});
+S.push(['10.0.0.0/8','10.1.1.5/8','10.9.9.9/8'],['10.0.0.0/8','10.1.1.5/8','11.1.1.5/8'],['172.16.0.0/16','172.16.1.5/16','172.16.2.5/16'],['172.16.0.0/16','172.16.1.5/16','172.17.1.5/16']);
+const CONN=S.map(mkConn);
+const TRP=[],mq=(q,r,w,ex,ch)=>[ch,q,[r,...w].slice(0,4),0,ex];
+const PT=[['HTTP',80],['HTTPS',443],['SSH',22],['Telnet',23],['SMTP',25],['DNS',53],['DHCP (الخادم)',67],['DHCP (العميل)',68],['TFTP',69],['POP3',110],['IMAP',143],['FTP (التحكم)',21],['FTP (البيانات)',20]];
+PT.forEach(p=>{const n=PT.filter(x=>x!=p).sort((a,b)=>Math.abs(a[1]-p[1])-Math.abs(b[1]-p[1])).slice(0,3);
+ TRP.push(mq(`المنفذ الافتراضي لخدمة ${p[0]}:`,L(p[1]),n.map(x=>L(x[1])),`${p[0]} تستخدم المنفذ ${p[1]}.`,'الفصل 14'),mq(`الخدمة التي تستخدم المنفذ ${L(p[1])}:`,p[0],n.map(x=>x[0]),`المنفذ ${p[1]} لخدمة ${p[0]}.`,'الفصل 14'))});
+const OS=[['التطبيق','Application',7],['العرض','Presentation',6],['الجلسة','Session',5],['النقل','Transport',4],['الشبكة','Network',3],['ارتباط البيانات','Data Link',2],['المادية','Physical',1]];
+OS.forEach(o=>{const n=OS.filter(x=>x!=o).sort((a,b)=>Math.abs(a[2]-o[2])-Math.abs(b[2]-o[2])).slice(0,3);
+ TRP.push(mq(`رقم طبقة ${o[1]} في نموذج OSI:`,L(o[2]),n.map(x=>L(x[2])),`${o[1]} هي الطبقة ${o[2]}.`,'الفصل 3'),mq(`اسم الطبقة رقم ${o[2]} في نموذج OSI:`,L(o[1]),n.map(x=>L(x[1])),`الطبقة ${o[2]} هي ${o[1]}.`,'الفصل 3'))});
+[['Segment','النقل'],['Packet','الشبكة'],['Frame','ارتباط البيانات'],['Bits','المادية']].forEach(p=>TRP.push(mq(`وحدة البيانات (PDU) في طبقة ${p[1]}:`,L(p[0]),['Segment','Packet','Frame','Bits'].filter(x=>x!=p[0]).map(L),`PDU طبقة ${p[1]} هي ${p[0]}.`,'الفصل 3')));
+const b8=v=>v.toString(2).padStart(8,'0'),fl=(s,i)=>s.slice(0,i)+(s[i]=='1'?'0':'1')+s.slice(i+1),H=n=>n.toString(16).toUpperCase().padStart(2,'0');
+[192,168,172,224,240,248,10,100,200,64,255,128].forEach(v=>{const r=b8(v),w=shs([0,1,2,3,4,5,6,7]).slice(0,3).map(i=>fl(r,i));TRP.push(mq(`العدد ${v} بالنظام الثنائي (8 بت):`,L(r),w.map(L),`${v} = ${r}.`,'الفصل 5'))});
+[192,168,224,252,172,96,130,15].forEach(v=>TRP.push(mq(`العدد ${L(b8(v))} يساوي بالعشري:`,L(v),[v+1,v-1,v^8,v+2].filter(x=>x>=0&&x<=255&&x!=v).slice(0,3).map(L),`${b8(v)} = ${v}.`,'الفصل 5')));
+[172,192,168,255,224,100].forEach(v=>{const h=H(v),w=[...new Set([H(v^1),H(v^16),h[1]+h[0],H(v^2),H(v^32)])].filter(x=>x!=h).slice(0,3);TRP.push(mq(`العدد ${v} بصيغة Hex:`,L(h),w.map(L),`${v} = ${h}.`,'الفصل 5'))});
+const hq=(q,r,w,ex,ch)=>TRP.push(mq(q,r,w,ex,ch));
+hq('أي عنوان IPv4 غير صالح؟',L('192.168.1.256'),['192.168.1.254','192.168.0.1','10.255.255.254'].map(L),'الرقم في كل خانة لا يتجاوز 255.','الفصل 11');
+hq('أي عنوان من العناوين الخاصة (Private)؟',L('172.31.255.1'),['172.32.0.1','192.169.1.1','11.0.0.1'].map(L),'الخاص: 10/8 و172.16 إلى 172.31 و192.168/16.','الفصل 11');
+hq('أي عنوان عام (Public)؟',L('172.15.1.1'),['172.16.1.1','172.31.1.1','10.1.1.1'].map(L),'النطاق الخاص يبدأ من 172.16 فلا يشمل 172.15.','الفصل 11');
+hq('عنوان APIPA يبدأ بـ:',L('169.254'),['169.245','196.254','129.254'].map(L),'APIPA هو 169.254.0.0/16.','الفصل 11');
+hq('عنوان البث الشامل (Limited Broadcast):',L('255.255.255.255'),['255.255.255.0','0.0.0.0','255.255.0.0'].map(L),'255.255.255.255.','الفصل 11');
+hq('القناع المكافئ لـ /16:',L('255.255.0.0'),['255.0.0.0','255.255.255.0','255.255.255.255'].map(L),'/16 تعني 16 بتاً واحداً = 255.255.0.0.','الفصل 11');
+hq('القناع المكافئ لـ /8:',L('255.0.0.0'),['255.255.0.0','255.255.255.0','0.0.0.255'].map(L),'/8 = 255.0.0.0.','الفصل 11');
+hq('القناع 255.255.0.0 يكتب:',L('/16'),['/8','/24','/32'].map(L),'/16.','الفصل 11');
+const ios=(q,r,w,ex)=>hq(q,L(r),w.map(L),ex,'الفصل 2');
+ios('الموجه الذي يظهر فيه Router> يكون في وضع:','User EXEC',[],'');TRP.pop();
+hq('المحث Router> يعني وضع:','User EXEC',['Privileged EXEC','Global Configuration','Interface Configuration'],'> = User EXEC.','الفصل 2');
+hq('المحث Router# يعني وضع:','Privileged EXEC',['User EXEC','Global Configuration','Line Configuration'],'# = Privileged EXEC.','الفصل 2');
+hq('المحث Router(config-if)# يعني وضع:','Interface Configuration',['Global Configuration','Line Configuration','Privileged EXEC'],'config-if = إعدادات الواجهة.','الفصل 2');
+ios('أمر حفظ التكوين الحالي في NVRAM:','copy running-config startup-config',['copy startup-config running-config','erase running-config','show running-config'],'ينسخ من running إلى startup.');
+ios('أمر يشفر كلمة سر الوضع المميز:','enable secret',['enable password','service password','secret enable'],'enable secret مشفرة تلقائياً.');
+ios('أمر تشفير كلمات المرور النصية في التكوين:','service password-encryption',['enable password-encryption','password service-encryption','service encryption-password'],'service password-encryption.');
+ios('الدخول لإعدادات منفذ الكونسول:','line console 0',['line vty 0 15','line aux 0','console line 0'],'line console 0.');
+ios('الدخول لإعدادات الوصول عن بعد (Telnet/SSH):','line vty 0 15',['line console 0','line vty 15 0','interface vty 0'],'line vty 0 15.');
+ios('عرض التكوين المحفوظ عند الإقلاع:','show startup-config',['show running-config','show config-start','show flash'],'startup-config في NVRAM.');
+hq('CSMA/CD تستخدم في:','Ethernet نصف الازدواج (Half-duplex)',['Ethernet كامل الازدواج (Full-duplex)','شبكات Wi-Fi (WLAN)','Bluetooth'],'الكشف عن التصادم لشبكات Half-duplex.','الفصل 6');
+hq('CSMA/CA تستخدم في:','الشبكات اللاسلكية WLAN',['Ethernet السلكي بمحول (Switch)','الألياف الضوئية','الكابل المحوري'],'تجنّب التصادم في الوسط اللاسلكي.','الفصل 6');
+hq('بروتوكول نقل موثوق يعتمد على الاتصال:','TCP',['UDP','ICMP','ARP'],'TCP يؤسس اتصالاً ويؤكد الاستلام.','الفصل 14');
+hq('بروتوكول نقل بلا اتصال وأسرع:','UDP',['TCP','HTTPS','SSH'],'UDP بلا مصافحة ولا تأكيد.','الفصل 14');
+[['طول عنوان MAC:','48 بت',['32 بت','64 بت','128 بت']],['طول عنوان IPv4:','32 بت',['48 بت','64 بت','128 بت']],['طول عنوان IPv6:','128 بت',['32 بت','48 بت','64 بت']]].forEach(a=>hq(a[0],a[1],a[2],a[1]+'.','الفصل '+(a[0].includes('MAC')?6:8)));
+const base=CH.reduce((n,c)=>n+c.qf.length,0),need=Math.max(0,280-base-CONN.length);
+const EXTRA=CONN.map(q=>['الفصل 11',...q]).concat(shs(TRP).slice(0,need));
+CH.find(c=>c.t.includes('الفصل 11:')).xq=shs(CONN).slice(0,10);
+const BANK=()=>CH.flatMap(c=>c.qf.map(q=>[c.t.split(':')[0],...q])).concat(EXTRA);
+function connq(){tt.textContent='تدريب الاتصال';hb.hidden=false;
+ app.innerHTML=`<h1>تدريب: هل يمكنهما الاتصال؟</h1><div class="note">كل سؤال قسم له شبكة وجهازان بعنوان وقناع. حدّد هل يتصلان وما السبب. القاعدة: كل جهاز يفحص هل عنوان الآخر داخل شبكته بحسب قناعه، فإن كان خارجها احتاج راوتراً.</div><div class="qz" id="fin"></div>`;
+ mkQuiz(document.getElementById('fin'),shuf(CONN).slice(0,10),'تدريب الاتصال',true)}
+
 
 CH.sort((a,b)=>parseInt(a.t.match(/\d+/))-parseInt(b.t.match(/\d+/)));
 
