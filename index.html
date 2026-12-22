@@ -121,6 +121,9 @@ figcaption{font-size:15px;color:var(--mut);line-height:1.6;margin-top:4px}
 @media(max-width:520px){body{font-size:16.5px}.sec{padding:4px 12px 12px}.hero{padding:18px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .cd .u{display:flex;justify-content:center;gap:8px;direction:rtl;margin-top:6px}.cd .u div{min-width:62px;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 4px}.cd .u b{display:block;font:800 clamp(24px,7vw,36px)/1.2 ui-monospace,Menlo,monospace;direction:ltr}.cd .u span{font-size:13px;opacity:.9}#mini:not([hidden]){direction:rtl;display:inline-flex;gap:6px;unicode-bidi:isolate}
+.sv text.pm{fill:#7ee787;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+[data-theme=night] .dk i.p{color:#f2d36b}
+.score{display:flex;justify-content:center;align-items:baseline;gap:14px;font-size:24px;margin:6px 0}.score span{color:var(--prt);font-weight:800}.res .btn{margin:6px 4px}.nwb{margin:6px 0 14px}
 </style>
 </head>
 <body>
@@ -179,7 +182,7 @@ const SV={
  arp(){return seq('PC1','PC2',[['>','ARP Request (بث Broadcast)','من يملك 192.168.1.20؟ أخبرني بعنوان MAC'],['<','ARP Reply (أحادي Unicast)','أنا 192.168.1.20 وعنوان MAC الخاص بي AA:BB:..'],['>','إطار البيانات','الآن أرسل إلى MAC المعروف']])},
  term(){return seq('العميل','الخادم',[['>','FIN','أنهي الاتصال من جهتي'],['<','ACK','استلمت'],['<','FIN','وأنا أيضاً أنهيت'],['>','ACK','تم إغلاق الجلسة']])},
 };
-SV.modes=function(){const M=[['User EXEC','Switch&gt;'],['Privileged EXEC','Switch#'],['Global Config','Switch(config)#'],['Interface / Line Config','Switch(config-if)#']];let r='';M.forEach((m,i)=>{const y=8+i*66;r+=svB(20,y,190,46,m[0])+`<rect x="230" y="${y}" width="300" height="46" rx="7" fill="#0d1117"/><text x="380" y="${y+29}" text-anchor="middle" font-size="16" fill="#7ee787" style="font-family:monospace">${m[1]}</text>`;if(i<3)r+=`<text x="120" y="${y+62}" text-anchor="middle" font-size="12.5">${['enable','configure terminal','interface / line'][i]} ▼</text>`});return `<svg viewBox="0 0 560 280" role="img">${r}</svg>`};
+SV.modes=function(){const M=[['User EXEC','Switch&gt;'],['Privileged EXEC','Switch#'],['Global Config','Switch(config)#'],['Interface / Line Config','Switch(config-if)#']];let r='';M.forEach((m,i)=>{const y=8+i*66;r+=svB(20,y,190,46,m[0])+`<rect x="230" y="${y}" width="300" height="46" rx="7" fill="#0d1117"/><text x="380" y="${y+29}" text-anchor="middle" font-size="16" class="pm">${m[1]}</text>`;if(i<3)r+=`<text x="120" y="${y+62}" text-anchor="middle" font-size="12.5">${['enable','configure terminal','interface / line'][i]} ▼</text>`});return `<svg viewBox="0 0 560 280" role="img">${r}</svg>`};
 const T={
  bin(el){el.innerHTML='<h3>🔧 محول الأرقام: ثنائي، عشري، سداسي عشري</h3><div class="row"><label>عشري <input id="d" inputmode="numeric" value="192" size="6"></label><label>ثنائي <input id="b" value="11000000" size="12"></label><label>Hex <input id="h" value="C0" size="6"></label></div><div class="bits"></div><div class="out"></div>';
   const d=el.querySelector('#d'),b=el.querySelector('#b'),h=el.querySelector('#h'),bt=el.querySelector('.bits'),o=el.querySelector('.out');
@@ -201,7 +204,7 @@ const T={
 function initTools(root){root.querySelectorAll('.tool').forEach(e=>T[e.dataset.tool](e))}
 
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function mkQuiz(el,qs,title,doShuf){
+function mkQuiz(el,qs,title,doShuf,again){
  let done=0,score=0;const total=qs.length;
  el.innerHTML=`<h3>${title} (${total} ${total>10?'سؤال':'أسئلة'})</h3><div class="ql"></div><div class="res" hidden></div>`;
  const ql=el.querySelector('.ql'),res=el.querySelector('.res');
@@ -213,8 +216,9 @@ function mkQuiz(el,qs,title,doShuf){
    if(!good)b.classList.add('no');
    const a=d.querySelector('.ans');a.className='ans show '+(good?'g':'b');a.innerHTML=(good?'✔ صح. ':'✘ خطأ. ')+q[3];
    done++;if(good)score++;
-   if(done==total){res.hidden=false;res.textContent=`النتيجة: ${score} من ${total}`+(score==total?' ممتاز 👌':score>=total*.7?' جيد، راجع الأخطاء':' راجع الشرح وأعد المحاولة');
-    const r=$(`<button class="btn alt">إعادة الكويز</button>`).firstChild;r.onclick=()=>mkQuiz(el,doShuf?shuf(qs):qs,title,doShuf);res.appendChild(document.createElement('br'));res.appendChild(r)}
+   if(done==total){res.hidden=false;const pc=Math.round(score/total*100);res.innerHTML=`<div class="score"><b>الدرجة: ${score} / ${total}</b><span>${pc}%</span></div><p>${score==total?'ممتاز، إجابات كاملة':score>=total*.7?'جيد، راجع الأخطاء':'راجع الشرح وأعد المحاولة'}</p>`;
+     const r=$(`<button class="btn alt">إعادة نفس الأسئلة</button>`).firstChild;r.onclick=()=>mkQuiz(el,doShuf?shuf(qs):qs,title,doShuf,again);res.appendChild(r);
+     if(again){const n=$(`<button class="btn">مجموعة جديدة</button>`).firstChild;n.onclick=()=>again();res.appendChild(n)}res.scrollIntoView({behavior:'smooth',block:'center'})}
    pg();
   });
   ql.appendChild(d)});
@@ -234,7 +238,7 @@ function home(){
  <div class="warn"><b>تنبيه:</b> هذا نموذج مراجعة للاختبار، ولا يمنع من مذاكرتك من المقرر. وأخلي مسؤوليتي عنه، فالمرجع الأساسي هو المقرر وشرائح الدكتور.</div>
  <div class="grid">${CH.map((c,i)=>`<button class="cc" onclick="go('c${i}')"><strong>${c.t}</strong><span>${c.d}</span><small>${c.qs.length} سؤال · ${c.s.length} أقسام</small></button>`).join('')}
  <button class="cc all" onclick="go('all')"><strong>اختبرني في كل الفصول</strong><span>40 سؤالاً عشوائياً من أصل ${BANK().length} سؤال، وتتغير كل مرة، وفيها أسئلة بخيارات متشابهة.</span></button>
-  <button class="cc all" onclick="go('conn')"><strong>تدريب: هل يمكنهما الاتصال؟</strong><span>سيناريوهات عنونة: جهازان بعنوان وقناع، هل يتصلان ولماذا؟ مجموعة جديدة كل مرة.</span></button>
+  <button class="cc all" onclick="go('conn')"><strong>تدريب: هل يمكنهما الاتصال؟</strong><span>${CONN.length} سيناريو بصيغ متنوعة (اتصال، أقنعة، بوابة، DHCP، إصلاح الأعطال)، و15 سؤالاً عشوائياً في كل مجموعة.</span></button>
  <button class="cc scn" onclick="go('sc')"><strong>سيناريوهات وعلّل ومقالي</strong><span>أسئلة على طريقة الدكتور: هل يركب؟ لماذا؟ وما الحل؟ مع الإجابة النموذجية.</span></button></div>
  <div class="note" style="margin-top:18px">كيف تذاكر: اقرأ القسم، ثم حل الكويز الذي بعده، ثم اختبر الفصل كاملاً. وعند الصور اضغط عليها لتكبيرها.</div>`;
 }
@@ -245,12 +249,12 @@ function chapter(i){
  `<section class="sec" id="st"><h2>سيناريوهات وعلل الفصل</h2>${c.scf.map(s=>sc(s)).join('')}</section><section class="sec" id="sf"><h2>اختبار الفصل الكامل</h2><div class="qz" id="fin"></div></section><div class="nav2">${i>0?`<button class="btn" onclick="go('c${i-1}')">الفصل السابق</button>`:''}${i<CH.length-1?`<button class="btn" onclick="go('c${i+1}')">الفصل التالي</button>`:''}</div>`;
  app.querySelectorAll('.nav2 [data-k]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.k=='t'?'sf':'s'+b.dataset.k).scrollIntoView({behavior:'smooth'}));
  app.querySelectorAll('.qz[data-q]').forEach(e=>{const l=e.dataset.q.split(',').map(n=>c.qs[+n]).filter(q=>!isSub(q));if(l.length)mkQuiz(e,l,e.dataset.title,false);else e.remove()});
- mkQuiz(document.getElementById('fin'),shuf(c.qf.concat(c.xq||[])),'كل أسئلة الفصل',true);bindSc(app);initTools(app);
+ {const fin=document.getElementById('fin'),mkF=()=>mkQuiz(fin,shuf(c.qf.concat(c.xq||[])),'كل أسئلة الفصل',true,mkF);mkF()}bindSc(app);initTools(app);
 }
 function allq(){tt.textContent='اختبار شامل';hb.hidden=false;
  const pool=BANK().map(x=>[`<small style="color:var(--prt)">${x[0]}</small><br>`+x[1],x[2],x[3],x[4]]);
- app.innerHTML=`<h1>اختبار شامل</h1><div class="note">40 سؤالاً عشوائياً من بنك فيه ${pool.length} سؤال، وبينها أسئلة بخيارات متشابهة قصداً لاختبار انتباهك. أعد الصفحة لمجموعة جديدة.</div><div class="qz" id="fin"></div>`;
- mkQuiz(document.getElementById('fin'),shuf(pool).slice(0,40),'الاختبار الشامل',true)}
+ app.innerHTML=`<h1>اختبار شامل</h1><div class="note">40 سؤالاً عشوائياً من بنك فيه ${pool.length} سؤال، وبينها أسئلة بخيارات متشابهة قصداً لاختبار انتباهك. اضغط «مجموعة جديدة» لأسئلة مختلفة.</div><button class="btn nwb" id="nw">مجموعة جديدة</button><div class="qz" id="fin"></div>`;
+ document.getElementById('nw').onclick=()=>allq();mkQuiz(document.getElementById('fin'),shuf(pool).slice(0,40),'الاختبار الشامل',true,allq)}
 function scen(){tt.textContent='سيناريوهات وعلل';hb.hidden=false;
  app.innerHTML=`<h1>سيناريوهات وعلّل ومقالي</h1><div class="note">فكّر وأجب بنفسك أولاً، ثم اظهر الإجابة. اكتب الإجابة بصيغة: السبب ثم النتيجة ثم الحل.</div>`+CH.map(c=>`<h2>${c.t}</h2>${c.scf.map(s=>sc(s)).join('')}`).join('');bindSc(app)}
 function route(){const h=location.hash.slice(1);scrollTo(0,0);setTimeout(()=>{if(!app.querySelector('.foot'))app.insertAdjacentHTML('beforeend','<div class="foot">نموذج مراجعة فقط، ولا يغني عن المذاكرة من المقرر.</div>')},0);
@@ -1172,9 +1176,53 @@ addq(9,[
 ['صح أم خطأ: IPv6 يستخدم ARP لتحليل العناوين.',['صح','خطأ'],1,'يستخدم Neighbor Discovery.']]);
 CH.forEach(c=>{c.qs=c.qs});
 /* ===== أسئلة إضافية: إزالة الشبكات الفرعية + سيناريوهات الاتصال + بنك الأسئلة ===== */
+const Q=(n,a)=>CH.find(c=>c.t.includes('الفصل '+n+':')).qs.push(...a);
+Q(1,[
+['شركة لها فرع في مدينة أخرى وتريد ربطه بالمقر عبر مزود خدمة. أي وصف يناسب الشبكة الناتجة؟',['LAN لأن المقرين تابعان لشركة واحدة','WAN لأن الربط يمتد على منطقة جغرافية واسعة عبر مزود خدمة','PAN لأن الأجهزة شخصية','Extranet لأنها تحتاج إنترنت'],1,'الامتداد الجغرافي الواسع وتأجير الخطوط من مزود خدمة من خصائص WAN.'],
+['لماذا تعتبر الشبكة المتقاربة (Converged) أفضل من شبكة منفصلة لكل خدمة؟',['لأنها بنية واحدة تقلل التكلفة والصيانة، ويمكن التحكم بجودة الصوت والفيديو عبر QoS','لأنها لا تحتاج إلى أي أمان','لأنها تعمل بدون أجهزة وسيطة','لأنها تمنع استخدام الإنترنت'],0,'دمج الصوت والفيديو والبيانات على بنية واحدة يقلل التكلفة ويسهل الإدارة.'],
+['موظفة تصل إلى بريد الشركة من هاتفها الشخصي. ما أبرز خطر أمني مرتبط بذلك (BYOD)؟',['لا يوجد خطر','الهاتف خارج سيطرة سياسات المؤسسة وقد يُسرق أو يحمل برمجيات خبيثة فتتسرب بيانات الشركة','يقل عرض النطاق فقط','يتوقف البريد'],1,'BYOD يوسع سطح الهجوم لأن الجهاز الشخصي لا يخضع لنفس الضوابط.'],
+['وصلة عطلت في الشبكة وتحولت الحزم تلقائياً إلى مسار آخر دون أن يلاحظ المستخدمون. أي متطلب تحقق؟',['Fault Tolerance','QoS','Security','Scalability'],0,'المسارات البديلة تعطي التسامح مع الأخطاء.']]);
+Q(2,[
+['مسؤول ضبط السويتش ثم أعاد تشغيله دون حفظ فرجعت الإعدادات القديمة. ما التفسير الأدق؟',['التغييرات كانت في running-config (RAM) ولم تُنسخ إلى startup-config (NVRAM)','NVRAM تالفة بالتأكيد','أمر hostname يمسح الإعدادات','IOS لا يحفظ شيئاً أبداً'],0,'running-config في RAM تضيع عند الإطفاء، ويجب copy running-config startup-config.'],
+['ظهرت الرسالة % Incomplete command بعد أمر كتبته. ماذا تفعل؟',['أكمل الأمر بإضافة الكلمة المفتاحية أو القيمة الناقصة (وأستخدم ؟ لمعرفتها)','أعيد تشغيل الجهاز','أحذف startup-config','أغير كلمة المرور'],0,'Incomplete تعني أن الأمر ينقصه جزء، وعلامة ؟ تعرض الخيارات.'],
+['ما الفرق الأدق بين enable password وenable secret؟',['secret تخزن كلمة المرور بتجزئة مشفرة وهي الأفضل، أما password فتظهر نصاً واضحاً ما لم نفعّل تشفير كلمات المرور','لا فرق بينهما','password أقوى لأنها أقدم','secret لا تعمل مع Console'],0,'إذا وجد الاثنان فإن enable secret هو المعتمد.'],
+['أي موجه يدل على أنك داخل تكوين واجهة؟',['Switch(config-if)#','Switch(config-line)#','Switch#','Switch>'],0,'config-if لواجهة، وconfig-line لخط Console/VTY.']]);
+Q(3,[
+['PC1 يتصل بخادم ويب على شبكة أخرى. ما عنوان MAC الوجهة في الإطار الخارج من PC1؟',['MAC خادم الويب','MAC واجهة الراوتر (البوابة الافتراضية)','FF-FF-FF-FF-FF-FF','MAC السويتش'],1,'الوجهة خارج الشبكة المحلية فيُرسل الإطار إلى MAC البوابة.'],
+['أي طبقة في TCP/IP تضم وظائف طبقات OSI: التطبيق والعرض والجلسة؟',['Application','Transport','Internet','Network Access'],0,'تجمع طبقة التطبيق في TCP/IP الطبقات 5 و6 و7.'],
+['عند وصول الإطار إلى الوجهة، ما ترتيب إزالة الترويسات؟',['Frame ثم Packet ثم Segment ثم Data','Data ثم Segment ثم Packet ثم Frame','Packet ثم Frame ثم Data','Segment ثم Frame ثم Packet'],0,'إزالة التغليف تكون عكس التغليف: من الأسفل إلى الأعلى.'],
+['أي مجموعة تخص توقيت الرسالة (Message timing)؟',['Flow control وResponse timeout وAccess method','Unicast وBroadcast وMulticast','الترميز والتنسيق','حجم الرسالة فقط'],0,'هذه عناصر التوقيت الثلاثة.']]);
+Q(4,[
+['مختبر فيه ماكينات تسبب تشويشاً كهرومغناطيسياً قوياً، ويراد مد كابل 80 متراً. أنسب خيار:',['UTP عادي','كابل STP أو ألياف ضوئية لأنهما أقل تأثراً بالتشويش','موصل لاسلكي دون حماية','أي كابل يصلح'],1,'الحماية أو الضوء يقللان تأثير EMI.'],
+['سويتشان قديمان بدون Auto-MDIX وُصلا بكابل UTP مستقيم. ماذا يُتوقع؟',['لن يعمل الاتصال غالباً ويحتاج كابل Crossover','سيعمل بسرعة مضاعفة','سيعمل كمنفذ Console','لا فرق'],0,'أجهزة متشابهة تحتاج Crossover ما لم يوجد Auto-MDIX.'],
+['لماذا لا تتأثر الألياف الضوئية بالتشويش الكهرومغناطيسي؟',['لأنها تنقل نبضات ضوئية وليس إشارات كهربائية','لأنها أرخص','لأنها قصيرة','لأن لها ثمانية أسلاك'],0,'الضوء لا يتأثر بـ EMI.']]);
+Q(5,[
+['اختر التحويل الصحيح للعنوان 192.168.1.1 إلى ثنائي:',['11000000.10101000.00000001.00000001','11000000.10101000.00000010.00000001','10101000.11000000.00000001.00000001','11000000.10100000.00000001.00000001'],0,'192 = 11000000، 168 = 10101000، 1 = 00000001.'],
+['ما القيمة العشرية للثمانية 00110010؟',['50','52','46','64'],0,'32 + 16 + 2 = 50.'],
+['ما القيمة العشرية للعدد FF بصيغة Hex؟',['155','254','255','256'],2,'F = 15 ⇒ 15 × 16 + 15 = 255.']]);
+Q(6,[
+['جهازان على Hub أرسلا معاً فحدث تصادم. ماذا يفعل Ethernet نصف المزدوج؟',['يكتشف التصادم (CSMA/CD) فيتوقف الطرفان وينتظر كل منهما وقتاً عشوائياً ثم يعيد المحاولة','يتجاهله ويكمل الإرسال','يغير عنوان MAC','يرفع TTL'],0,'هذا ما يفعله CSMA/CD.'],
+['لماذا يبني الراوتر إطاراً جديداً عند نقل الحزمة بين شبكتين؟',['لأن عناوين MAC خاصة بالوصلة المحلية ولا تنتقل بين الشبكات','لأن IP يتغير','لإضافة TTL','لضغط البيانات'],0,'الإطار مرتبط بالوصلة الحالية.']]);
+Q(8,[
+['حزمة وصلت إلى راوتر وقيمة TTL فيها 1. ماذا يحدث؟',['تُمرَّر إلى الوجهة','يُنقص TTL إلى 0 فتُرمى الحزمة ويُرسل ICMP Time Exceeded للمصدر','يُضاف 1 إلى TTL','تتحول إلى IPv6'],1,'عند الصفر تُرمى الحزمة.'],
+['مضيف عنوانه 192.168.1.10/24 وبوابته الافتراضية 192.168.2.1. ما المشكلة؟',['البوابة ليست في شبكة المضيف فلا يستطيع الوصول إليها','لا توجد مشكلة','القناع خاطئ','TTL كبير'],0,'يجب أن تكون البوابة في نفس شبكة المضيف.'],
+['أي حقل في IPv4 يقابل حقل Next Header في IPv6؟',['Protocol','TTL','Version','Header Checksum'],0,'كلاهما يحدد نوع البيانات المحمولة.']]);
+Q(9,[
+['PC1 يرسل ARP Request. ما MAC الوجهة في الإطار؟',['FF-FF-FF-FF-FF-FF','MAC الوجهة المطلوبة','MAC الراوتر','00-00-00-00-00-00'],0,'الطلب يُبث لأن MAC الوجهة مجهول.']]);
+Q(11,[
+['العنوان 192.168.1.255 مع القناع /24. ماذا يمثل؟',['عنوان البث للشبكة','مضيفاً صالحاً','عنوان الشبكة','عنوان Loopback'],0,'كل بتات المضيف = 1.'],
+['العنوان 192.168.1.255 مع القناع /16. ماذا يمثل؟',['مضيفاً صالحاً في الشبكة 192.168.0.0/16','عنوان بث','عنوان الشبكة','APIPA'],0,'مع /16 عنوان البث هو 192.168.255.255، فهذا مضيف صالح.'],
+['أي مجموعة كلها عناوين خاصة؟',['10.1.1.1 و172.20.5.5 و192.168.0.9','8.8.8.8 و10.0.0.1','172.32.0.1 و192.168.1.1','169.254.1.1 و127.0.0.1'],0,'172.32.x.x عام، و169.254 وLoopback عناوين خاصة الاستخدام وليست RFC 1918.'],
+['جهاز يعرض العنوان 169.254.x.x ولا يصل للإنترنت. ما الخطوة الأولى؟',['فحص DHCP والاتصال ثم تجديد العنوان','تغيير القناع إلى /8','شراء راوتر','تغيير DNS فقط'],0,'APIPA يعني فشل الحصول على عنوان من DHCP.'],
+['أي عنوان يمكن إعطاؤه لجهاز في الشبكة 192.168.5.0/24؟',['192.168.5.0','192.168.5.255','192.168.5.100','192.168.6.100'],2,'الأول عنوان الشبكة والثاني البث والرابع شبكة أخرى.']]);
+Q(14,[
+['موقع يستخدم HTTPS. ما المنفذ والبروتوكول الافتراضيان؟',['443/TCP','80/UDP','53/UDP','25/TCP'],0,'HTTPS على TCP 443.'],
+['لماذا يستخدم DNS عادةً UDP؟',['لأن الاستعلام والرد صغيران ويحتاجان سرعة ويعيد التطبيق الطلب عند الفشل','لأن UDP أكثر أماناً','لأن TCP لا يعمل مع DNS أبداً','لأن UDP موثوق'],0,'حمل أقل وسرعة أعلى.'],
+['عميل أرسل SYN برقم تسلسل 300. ما رقم ack في SYN+ACK؟',['300','301','299','302'],1,'ack = x + 1.']]);
+
 const SUBRE=/شبكات فرعية|شبكة فرعية|الشبكات الفرعية|VLSM|Subnet|Block size|قسمت إلى|أنسب بادئة|عدد المضيفين في|\/(2[5-9]|3[0-2])\b/i;
 const isSub=x=>SUBRE.test(Array.isArray(x)?x[0]+' '+x[3]:JSON.stringify(x));
-CH.forEach(c=>{c.qf=c.qs.filter(q=>!isSub(q));c.scf=c.sc.filter(s=>!isSub(s))});
+const seenQ=new Set();CH.forEach(c=>{c.qf=c.qs.filter(q=>!isSub(q)&&!seenQ.has(q[0])&&seenQ.add(q[0]));c.scf=c.sc.filter(s=>!isSub(s))});
 let sd=11;const rnd=()=>(sd=(sd*1664525+1013904223)%4294967296)/4294967296;
 const shs=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const L=s=>`<bdi dir="ltr">${s}</bdi>`;
@@ -1183,20 +1231,49 @@ const nm=o=>(((o[0]*256+o[1])*256+o[2])*256+o[3])>>>0,mk=n=>n?(0xFFFFFFFF<<(32-n
 const nt=p=>(nm(p.o)&mk(p.n))>>>0,bc=p=>(nt(p)|(~mk(p.n)>>>0))>>>0;
 const dq=n=>[n>>>24,n>>>16&255,n>>>8&255,n&255].join('.');
 const lc=(a,b)=>((nm(b.o)&mk(a.n))>>>0)==nt(a);
+const pk=a=>a[Math.floor(rnd()*a.length)],hh=()=>pk([5,10,11,12,20,21,30,40,50,100,150,200]);
+const MD={8:'255.0.0.0',16:'255.255.0.0',24:'255.255.255.0'};
+const NMS=[['pc-1','pc-2'],['جهاز المحاسب','جهاز المدير'],['حاسب المبيعات','حاسب المستودع'],['اللابتوب','الطابعة الشبكية']],DEP=['قسم','مكتب','معمل','فرع'];
+const CT={same:'الشبكتان متطابقتان فيتصلان مباشرة دون راوتر.',samem:'عنوان كل جهاز يقع ضمن نطاق قناع الآخر، فاختلاف القناع لا يمنع الاتصال هنا.',diff:'اختلاف الشبكة يحتاج راوتراً أو بوابة، ولا يوجد.',mask:'القناعان المختلفان يجعلان أحد الجهازين يعدّ الآخر في شبكة بعيدة فيرسل الرد للبوابة وهي غير موجودة.',dup:'لا يمكن لجهازين استخدام عنوان IP واحد.',res:'أول عنوان في الشبكة هو عنوان الشبكة وآخرها البث، ولا يُعطى أي منهما لجهاز.'};
 const CR={same:'نعم، لأنهما في نفس الشبكة',samem:'نعم، رغم اختلاف القناع لأن كل جهاز يرى الآخر داخل شبكته',diff:'لا، لأنهما في شبكتين مختلفتين ولا يوجد راوتر بينهما',mask:'لا، لأن اختلاف القناع يجعل أحدهما يرى الآخر خارج شبكته',dup:'لا، لأن العنوانين متطابقان (تعارض عناوين)',res:'لا، لأن أحد العنوانين هو عنوان الشبكة أو البث'};
 const YL=['نعم، لأن القناع متطابق في الجهازين','نعم، لأن العنوانين يبدآن بنفس الأرقام الأولى'];
-const CT={same:'الشبكتان متطابقتان فيتصلان مباشرة دون راوتر.',samem:'عنوان كل جهاز يقع ضمن نطاق قناع الآخر، فاختلاف القناع لا يمنع الاتصال هنا.',diff:'اختلاف الشبكة يحتاج راوتراً أو بوابة، ولا يوجد.',mask:'القناعان المختلفان يجعلان أحد الجهازين يعدّ الآخر في شبكة بعيدة فيرسل الرد للبوابة وهي غير موجودة.',dup:'لا يمكن لجهازين استخدام عنوان IP واحد.',res:'أول عنوان في الشبكة هو عنوان الشبكة وآخرها البث، ولا يُعطى أي منهما لجهاز.'};
-function mkConn(sp,i){const A=P(sp[1]),B=P(sp[2]);let k;
- if(A.s==B.s)k='dup';else if([A,B].some(p=>nm(p.o)==nt(p)||nm(p.o)==bc(p)))k='res';
- else if(lc(A,B)&&lc(B,A))k=A.n==B.n?'same':'samem';else k=A.n==B.n?'diff':(lc(A,B)||lc(B,A)?'mask':'diff');
- const no=!/^same/.test(k),f2=no&&i%2==0,NO=['diff','mask','dup','res'].filter(x=>x!=k).map(x=>CR[x]);let w;
- if(f2)w=NO;else if(no)w=[YL[Math.floor(rnd()*2)],...shs(NO).slice(0,2)];else w=shs(['diff','mask','dup','res'].map(x=>CR[x])).slice(0,3);
- const q=`قسم شبكته ${L(sp[0])}، وفيه pc-1 (${L(sp[1])}) وpc-2 (${L(sp[2])}). `+(f2?'لا يستطيع الجهازان الاتصال ببعضهما. ما السبب؟':'هل يمكنهما الاتصال ببعضهما؟ اختر الإجابة مع السبب:');
- return [q,[CR[k],...w],0,`شبكة pc-1: ${L(dq(nt(A))+'/'+A.n)}، وشبكة pc-2: ${L(dq(nt(B))+'/'+B.n)}. ${CT[k]}`]}
-const S=[];[[1,2],[10,20],[5,50],[3,30],[100,101]].forEach(([x,y])=>{const b='192.168.'+x,c='192.168.'+y;
- S.push([b+'.0/24',b+'.10/24',c+'.11/24'],[b+'.0/24',b+'.10/24',b+'.20/24'],[b+'.0/24',b+'.10/24',b+'.20/16'],[b+'.0/24',b+'.10/24',c+'.11/16'],[b+'.0/24',b+'.10/24',b+'.10/24'],[b+'.0/24',b+'.10/24',b+'.255/24'],['192.168.0.0/16',b+'.10/16',c+'.11/16'],[b+'.0/24',b+'.10/24',c+'.11/8'])});
-S.push(['10.0.0.0/8','10.1.1.5/8','10.9.9.9/8'],['10.0.0.0/8','10.1.1.5/8','11.1.1.5/8'],['172.16.0.0/16','172.16.1.5/16','172.16.2.5/16'],['172.16.0.0/16','172.16.1.5/16','172.17.1.5/16']);
-const CONN=S.map(mkConn);
+const NO4=['diff','mask','dup','res'];
+function evalK(A,B){if(A.s==B.s)return'dup';if([A,B].some(p=>nm(p.o)==nt(p)||nm(p.o)==bc(p)))return'res';if(lc(A,B)&&lc(B,A))return A.n==B.n?'same':'samem';return A.n==B.n?'diff':(lc(A,B)||lc(B,A)?'mask':'diff')}
+function spec(k){const [x,y]=pk([[1,2],[10,20],[5,50],[3,30],[100,101],[7,8],[4,40]]);let a=hh(),c2=hh();while(c2==a)c2=hh();const b='192.168.'+x,c='192.168.'+y;
+ return {same24:[b+'.0/24',`${b}.${a}/24`,`${b}.${c2}/24`],diff24:[b+'.0/24',`${b}.${a}/24`,`${c}.${c2}/24`],same16:['192.168.0.0/16',`${b}.${a}/16`,`${c}.${c2}/16`],diff16:['172.16.0.0/16',`172.16.${x}.${a}/16`,`172.17.${y}.${c2}/16`],same8:['10.0.0.0/8',`10.${x}.${y}.${a}/8`,`10.${y}.${x}.${c2}/8`],diff8:['10.0.0.0/8',`10.${x}.1.${a}/8`,`11.${x}.1.${c2}/8`],samem:[b+'.0/24',`${b}.${a}/24`,`${b}.${c2}/16`],mask:[b+'.0/24',`${b}.${a}/24`,`${c}.${c2}/16`],dup:[b+'.0/24',`${b}.${a}/24`,`${b}.${a}/24`],res:[b+'.0/24',`${b}.${a}/24`,b+pk(['.255','.0'])+'/24'],bcast16:['192.168.0.0/16',`${b}.${a}/16`,`${c}.255/16`]}[k]}
+function conn1(sp,st,nz){const A=P(sp[1]),B=P(sp[2]),k=evalK(A,B),yes=/^same/.test(k),[n1,n2]=nz,nA=L(dq(nt(A))+'/'+A.n),nB=L(dq(nt(B))+'/'+B.n);
+ const q0=`${pk(DEP)} شبكته ${L(sp[0])}، وفيه ${n1} (${L(sp[1])}) و${n2} (${L(sp[2])}).`,ex=`شبكة ${n1}: ${nA}، وشبكة ${n2}: ${nB}. ${CT[k]}`;
+ if(st==0){const f=rnd()<.5;return[`${q0} صح أم خطأ: ${f?`${n1} و${n2} لا يستطيعان الاتصال ببعضهما.`:`يستطيع ${n1} الاتصال بـ ${n2} مباشرة.`}`,['صح','خطأ'],(f?!yes:yes)?0:1,ex,yes]}
+ if(st==1){const f2=!yes&&rnd()<.5,NO=NO4.filter(x=>x!=k).map(x=>CR[x]);let w;
+  if(f2)w=NO;else if(!yes)w=[pk(YL),...shs(NO).slice(0,2)];else w=shs(NO4.map(x=>CR[x])).slice(0,3);
+  return[`${q0} `+(f2?'لا يستطيعان الاتصال ببعضهما. ما السبب؟':'هل يمكنهما الاتصال ببعضهما؟ اختر الإجابة مع السبب:'),[CR[k],...w],0,ex,yes]}
+ const NR={same:`كل جهاز يجد عنوان الآخر داخل شبكته (${nA} و${nB})، فيتبادلان الإطارات مباشرة عبر السويتش دون حاجة لراوتر فيتصلان`,samem:`رغم اختلاف القناعين (${nA} و${nB})، عنوان كل جهاز يقع ضمن شبكة الآخر حسب قناعه، فيعدّ كل منهما الآخر محلياً ويتصلان`,diff:`${n1} في الشبكة ${nA} و${n2} في الشبكة ${nB}، ولا يوجد راوتر أو بوابة، فلا يصل أي منهما للآخر`,mask:`الشبكتان ${nA} و${nB} بقناعين مختلفين، فيرى أحد الجهازين الآخر خارج شبكته فيرسل الرد إلى بوابة غير موجودة فينقطع الاتصال`,dup:`الجهازان يحملان العنوان نفسه ${L(A.s)} فيحدث تعارض عناوين داخل الشبكة ${nA} ويتعطل الاتصال عند الجهازين`,res:`أحد الجهازين يحمل عنوان الشبكة أو عنوان البث ضمن ${nA} وهما عنوانان محجوزان ولا يصلحان لأي جهاز`};
+ const ks=Object.keys(NR).filter(x=>x!=k);return[`${q0} ما التفسير الصحيح لوضع الاتصال بينهما؟`,[NR[k],...shs(ks).slice(0,3).map(x=>NR[x])],0,ex,yes]}
+function gw1(kind,st){const [x,y]=pk([[1,2],[10,20],[5,50],[3,30],[7,8]]),h=hh(),h2=hh()+1,nA='192.168.'+x,nB='192.168.'+y,[n1,n2]=pk(NMS),gA=nA+'.1',gB=nB+'.1',gs=kind=='mis'?nB+'.254':gB;
+ const q=`راوتر يربط الشبكتين ${L(nA+'.0/24')} و${L(nB+'.0/24')} وواجهتاه ${L(gA)} و${L(gB)}. ${n1}: ${L(nA+'.'+h+'/24')} وبوابته ${L(gA)}. ${n2}: ${L(nB+'.'+h2+'/24')} وبوابته ${kind=='none'?'غير مضبوطة':L(gs)}.`;
+ const R={ok:'نعم، يمر الاتصال عبر الراوتر لأن لكل جهاز بوابة صحيحة في شبكته',none:'لا، لأن أحد الجهازين بلا بوابة افتراضية فلا يستطيع إرسال الرد إلى شبكة أخرى',mis:'لا، لأن عنوان البوابة المضبوط لا يطابق واجهة الراوتر في شبكته'},LU=['لا، لأن الشبكتين مختلفتان ولا يمكن ربطهما أبداً','نعم، لأن الجهازين متصلان بالراوتر نفسه مهما كانت إعدادات البوابة'];
+ const ex=kind=='ok'?'كل جهاز يرسل لخارج شبكته إلى بوابته (واجهة الراوتر) والراوتر يوجّه الحزمة للشبكة الأخرى.':kind=='none'?`${n2} يستقبل الطلب لكنه لا يعرف أين يرسل الرد لأنه بلا بوابة.`:`العنوان ${L(gs)} غير موجود على الراوتر، فلا يجد ${n2} جهازاً يوجّه حزمه.`,yes=kind=='ok';
+ if(st==0)return[q+` صح أم خطأ: يستطيع ${n1} الاتصال بـ ${n2}.`,['صح','خطأ'],yes?0:1,ex,yes];
+ const w=yes?[R.none,R.mis,LU[0]]:[R[kind=='none'?'mis':'none'],...LU];return[q+' هل يستطيعان الاتصال؟ اختر الإجابة مع السبب.',[R[kind],...w],0,ex,yes]}
+function ap1(){const x=pk([1,5,10,20]),[n1,n2]=pk(NMS),ap=`169.254.${Math.floor(rnd()*200)+10}.${Math.floor(rnd()*200)+10}`;
+ return[`شبكة DHCP عنوانها ${L('192.168.'+x+'.0/24')}. ${n1} أخذ ${L('192.168.'+x+'.'+hh()+'/24')}، أما ${n2} فتعطل اتصاله بخادم DHCP وظهر عنده ${L(ap+'/16')}. هل يستطيعان الاتصال؟ ولماذا؟`,['لا، لأن العنوان 169.254 هو APIPA يعطيه الجهاز لنفسه عند فشل DHCP، وهو في شبكة مختلفة عن 192.168','نعم، لأن عنوان APIPA صالح للاتصال مع أي شبكة','نعم، لأن الراوتر يحوّل عنوان APIPA تلقائياً إلى شبكة الجهاز الآخر','لا، لأن العنوان 169.254 عنوان عام لا يعمل في الشبكات المحلية'],0,'عند فشل DHCP يمنح الجهاز نفسه عنوان APIPA من 169.254.0.0/16، وهو شبكة مختلفة فلا يتصل بشبكة الجهاز الآخر. وهو عنوان محلي (Link-local) وليس عاماً.',false]}
+function mp1(v){const [x,y]=pk([[1,2],[10,20],[5,50],[3,30]]),b='192.168.'+x,c='192.168.'+y;
+ const C=[[`${b}.10/24`,`${b}.20/24`,`${c}.30/24`],[`${b}.10/24`,`${c}.20/24`,`${b}.30/24`],[`${b}.10/24`,`${b}.20/24`,`${b}.30/24`],[`${b}.10/24`,`${c}.20/24`,'172.16.1.30/24'],[`192.168.${x}.10/16`,`192.168.${y}.20/16`,`192.168.${y+1}.30/16`],[`${b}.10/24`,`${b}.20/24`,`${b}.30/16`],[`${b}.10/24`,`${c}.20/24`,`${c}.30/24`],[`${b}.10/24`,`${c}.20/24`,`${b}.30/16`]][v%8],Z=C.map(P),PR=[[0,1],[0,2],[1,2]],ok=PR.filter(a=>evalK(Z[a[0]],Z[a[1]]).startsWith('same'));
+ const T3=['pc-1 وpc-2 فقط','pc-1 وpc-3 فقط','pc-2 وpc-3 فقط','الثلاثة جميعاً','لا يستطيع أي جهازين الاتصال ببعضهما'],ans=ok.length==3?3:ok.length==0?4:ok.length==1?PR.findIndex(a=>a[0]==ok[0][0]&&a[1]==ok[0][1]):-1;if(ans<0)return null;
+ return[`ثلاثة أجهزة على سويتش واحد وبلا راوتر: pc-1 (${L(C[0])})، pc-2 (${L(C[1])})، pc-3 (${L(C[2])}). أي الأجهزة تستطيع الاتصال ببعضها مباشرة؟`,[T3[ans],...shs(T3.filter((_,i)=>i!=ans)).slice(0,3)],0,'الأجهزة التي يرى كل منها عنوان الآخر داخل شبكته بحسب قناعه تتصل مباشرة، وما عداها يحتاج راوتراً.',ans!=4]}
+function fx1(kind){const [x,y]=pk([[1,2],[10,20],[5,50]]),h1=hh(),[n1,n2]=pk(NMS),b='192.168.'+x,c='192.168.'+y,h2=pk([60,70,80,90]);
+ const T={diff:[`${n1} (${L(b+'.'+h1+'/24')}) و${n2} (${L(c+'.'+h1+'/24')}) على نفس السويتش ولا يتصلان ولا يوجد راوتر. ما الإجراء الصحيح؟`,`غيّر عنوان ${n2} إلى عنوان داخل شبكة ${n1} مثل ${L(b+'.'+h2+'/24')} مع بقاء القناع /24`,[`غيّر قناع ${n2} وحده إلى /8 دون تغيير العنوان`,'أضف عنوان DNS للجهازين',`غيّر اسم ${n2} ليطابق اسم ${n1}`],'الاتصال المباشر يحتاج شبكة واحدة؛ تغيير العنوان إلى شبكة الجهاز الأول يحقق ذلك.'],
+ dup:[`${n1} و${n2} يحملان العنوان ${L(b+'.'+h1+'/24')} ويظهر تعارض عناوين. ما الحل ليتصلا؟`,`إعطاء أحدهما عنواناً آخر غير مستخدم داخل ${L(b+'.0/24')}`,['وضع كل جهاز في شبكة مختلفة بلا راوتر','تغيير قناع أحدهما فقط','إعادة تشغيل السويتش فقط'],'العنوان فريد لكل جهاز، فيجب تغيير أحدهما داخل الشبكة نفسها.'],
+ gw:[`${n1} (${L(b+'.'+h1+'/24')}) يريد الوصول إلى ${n2} في الشبكة ${L(c+'.0/24')} عبر راوتر واجهته في شبكة ${n1} هي ${L(b+'.1')}، لكن ${n1} بلا بوابة. ما الحل؟`,`ضبط البوابة الافتراضية في ${n1} إلى ${L(b+'.1')}`,[`ضبط البوابة بعنوان ${n2}`,`تغيير القناع إلى /8 في ${n1}`,'تغيير اسم الشبكة'],'الوصول لشبكة أخرى يمر عبر البوابة الافتراضية وهي واجهة الراوتر في شبكة الجهاز نفسه.'],
+ res:[`فني أعطى ${n2} العنوان ${L(b+'.255/24')} في الشبكة ${L(b+'.0/24')} فلم يعمل. ما التصرف الصحيح؟`,`استخدام عنوان آخر صالح مثل ${L(b+'.'+h2+'/24')} لأن ${L(b+'.255')} هو عنوان البث`,[`إعطاؤه عنوان الشبكة ${L(b+'.0')} بدلاً منه`,'ترك العنوان وتغيير اسم الجهاز','استبدال السويتش'],'آخر عنوان في الشبكة هو عنوان البث ولا يُعطى لجهاز.']}[kind];
+ return[T[0],[T[1],...T[2]],0,T[3],null]}
+const CONN=[],seenC=new Set(),addC=q=>{if(q&&!seenC.has(q[0])){seenC.add(q[0]);CONN.push(q);return 1}};
+for(let r=0;r<4;r++)['same24','diff24','same16','diff16','same8','diff8','samem','mask','dup','res','bcast16'].forEach((k,j)=>{for(let t=0;t<8&&!addC(conn1(spec(k),(r+j)%3,pk(NMS)));t++);});
+for(let i=0;i<14;i++)for(let t=0;t<8&&!addC(gw1(['ok','none','ok','mis'][i%4],i%3==0?0:1));t++);
+for(let i=0;i<4;i++)for(let t=0;t<8&&!addC(ap1());t++);
+for(let i=0;i<8;i++)for(let t=0;t<8&&!addC(mp1(i));t++);
+['diff','dup','gw','res','diff','dup','gw','res'].forEach(k=>{for(let t=0;t<8&&!addC(fx1(k));t++);});
+
 const TRP=[],mq=(q,r,w,ex,ch)=>[ch,q,[r,...w].slice(0,4),0,ex];
 const PT=[['HTTP',80],['HTTPS',443],['SSH',22],['Telnet',23],['SMTP',25],['DNS',53],['DHCP (الخادم)',67],['DHCP (العميل)',68],['TFTP',69],['POP3',110],['IMAP',143],['FTP (التحكم)',21],['FTP (البيانات)',20]];
 PT.forEach(p=>{const n=PT.filter(x=>x!=p).sort((a,b)=>Math.abs(a[1]-p[1])-Math.abs(b[1]-p[1])).slice(0,3);
@@ -1234,13 +1311,13 @@ hq('CSMA/CA تستخدم في:','الشبكات اللاسلكية WLAN',['Ether
 hq('بروتوكول نقل موثوق يعتمد على الاتصال:','TCP',['UDP','ICMP','ARP'],'TCP يؤسس اتصالاً ويؤكد الاستلام.','الفصل 14');
 hq('بروتوكول نقل بلا اتصال وأسرع:','UDP',['TCP','HTTPS','SSH'],'UDP بلا مصافحة ولا تأكيد.','الفصل 14');
 [['طول عنوان MAC:','48 بت',['32 بت','64 بت','128 بت']],['طول عنوان IPv4:','32 بت',['48 بت','64 بت','128 بت']],['طول عنوان IPv6:','128 بت',['32 بت','48 بت','64 بت']]].forEach(a=>hq(a[0],a[1],a[2],a[1]+'.','الفصل '+(a[0].includes('MAC')?6:8)));
-const base=CH.reduce((n,c)=>n+c.qf.length,0),need=Math.max(0,280-base-CONN.length);
-const EXTRA=CONN.map(q=>['الفصل 11',...q]).concat(shs(TRP).slice(0,need));
+const base=CH.reduce((n,c)=>n+c.qf.length,0),CB=shs(CONN).slice(0,28).map(q=>['الفصل 11',...q]),need=Math.max(0,280-base-CB.length);
+const EXTRA=CB.concat(shs(TRP.filter(x=>!seenQ.has(x[1]))).slice(0,need));
 CH.find(c=>c.t.includes('الفصل 11:')).xq=shs(CONN).slice(0,10);
 const BANK=()=>CH.flatMap(c=>c.qf.map(q=>[c.t.split(':')[0],...q])).concat(EXTRA);
 function connq(){tt.textContent='تدريب الاتصال';hb.hidden=false;
- app.innerHTML=`<h1>تدريب: هل يمكنهما الاتصال؟</h1><div class="note">كل سؤال قسم له شبكة وجهازان بعنوان وقناع. حدّد هل يتصلان وما السبب. القاعدة: كل جهاز يفحص هل عنوان الآخر داخل شبكته بحسب قناعه، فإن كان خارجها احتاج راوتراً.</div><div class="qz" id="fin"></div>`;
- mkQuiz(document.getElementById('fin'),shuf(CONN).slice(0,10),'تدريب الاتصال',true)}
+ app.innerHTML=`<h1>تدريب: هل يمكنهما الاتصال؟</h1><div class="note">${CONN.length} سيناريو بصيغ متنوعة: اتصال مباشر، أقنعة مختلفة، بوابة وراوتر، فشل DHCP، وإصلاح الأعطال، بإجابات قصيرة وطويلة. كل مجموعة 15 سؤالاً عشوائياً. القاعدة: كل جهاز يفحص هل عنوان الآخر داخل شبكته بحسب قناعه، فإن كان خارجها احتاج بوابة وراوتراً.</div><button class="btn nwb" id="nw">مجموعة جديدة</button><div class="qz" id="fin"></div>`;
+ document.getElementById('nw').onclick=()=>connq();mkQuiz(document.getElementById('fin'),shuf(CONN).slice(0,15),'تدريب الاتصال',true,connq)}
 
 
 CH.sort((a,b)=>parseInt(a.t.match(/\d+/))-parseInt(b.t.match(/\d+/)));
