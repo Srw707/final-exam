@@ -120,6 +120,7 @@ figcaption{font-size:15px;color:var(--mut);line-height:1.6;margin-top:4px}
 .toast{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;background:var(--yel);color:#1a2330;border-radius:10px;padding:10px 18px;font-weight:800;box-shadow:0 6px 22px rgba(0,0,0,.35);max-width:92vw;text-align:center}
 @media(max-width:520px){body{font-size:16.5px}.sec{padding:4px 12px 12px}.hero{padding:18px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cd .u{display:flex;justify-content:center;gap:8px;direction:rtl;margin-top:6px}.cd .u div{min-width:62px;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 4px}.cd .u b{display:block;font:800 clamp(24px,7vw,36px)/1.2 ui-monospace,Menlo,monospace;direction:ltr}.cd .u span{font-size:13px;opacity:.9}#mini:not([hidden]){direction:rtl;display:inline-flex;gap:6px;unicode-bidi:isolate}
 </style>
 </head>
 <body>
@@ -1183,20 +1184,23 @@ document.addEventListener('click',e=>{if(!e.target.closest('#thm'))closeT()});
 let t0='blue';try{t0=localStorage.getItem('thm')||'blue'}catch(e){}
 setTheme(TH.some(x=>x[0]==t0)?t0:'blue');
 
-const EXAM=Date.UTC(2026,11,24,8,0,0); // 11:00 الرياض = 08:00 UTC
-let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
+const EXAM=new Date('2026-12-24T11:00:00+03:00').getTime(); // الخميس 11:00 صباحاً بتوقيت الرياض
+const FK='fired_'+EXAM;
+let fired={};try{fired=JSON.parse(localStorage.getItem(FK)||'{}')}catch(e){}
 let AC=null;
 function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=660;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.7);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.75)}catch(e){}}
 function notify(msg){beep();const t=document.createElement('div');t.className='toast';t.textContent=msg;t.onclick=()=>t.remove();document.body.appendChild(t);setTimeout(()=>t.remove(),12000);
  try{if('Notification' in window&&Notification.permission=='granted')new Notification('مراجعة شبكات الحاسب',{body:msg,silent:true})}catch(e){}}
 const pad=n=>String(n).padStart(2,'0');
-function tick(){const r=EXAM-Date.now(),mini=document.getElementById('mini'),cd=document.getElementById('cd');let txt,sub;
- if(r<=0){txt='بدأ الاختبار';sub='بالتوفيق إن شاء الله';if(mini){mini.hidden=false;mini.textContent='بدأ'}}
- else{const d=Math.floor(r/864e5),h=Math.floor(r%864e5/36e5),m=Math.floor(r%36e5/6e4),sc=Math.floor(r%6e4/1e3);txt=(d?d+'ي ':'')+pad(h)+':'+pad(m)+':'+pad(sc);sub='المتبقي على الاختبار (الخميس 11:00 صباحاً)';if(mini){mini.hidden=false;mini.textContent=txt}}
- if(cd)cd.innerHTML=`<small>${r<=0?'':'⏱ '}${sub}</small><div class="t">${txt}</div>`+((window.Notification&&Notification.permission=='default')?'<button class="en" id="en">تفعيل التنبيهات والصوت</button>':'');
- const en=document.getElementById('en');if(en)en.onclick=()=>{beep();try{Notification.requestPermission().then(()=>tick())}catch(e){}};
- [[1800,'باقي نصف ساعة على الاختبار، جهّز نفسك'],[900,'باقي ربع ساعة على الاختبار'],[0,'بدأ الاختبار الآن، بالتوفيق']].forEach(([t,msg])=>{
-  if(r<=t*1e3&&!fired[t]){fired[t]=1;try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}if(r>t*1e3-3e5||t==0&&r>-3e5)notify(msg)}});
+function cdBuild(cd){cd.innerHTML='<small id="cds"></small><div class="u">'+['يوم','ساعة','دقيقة','ثانية'].map(l=>'<div><b dir="ltr">00</b><span>'+l+'</span></div>').join('')+'</div><button class="en" id="en" hidden>تفعيل التنبيهات والصوت</button>';cd.querySelector('#en').onclick=()=>{beep();try{Notification.requestPermission().then(()=>tick())}catch(e){}}}
+function tick(){const r=EXAM-Date.now(),mini=document.getElementById('mini'),cd=document.getElementById('cd');
+ const s=Math.max(0,Math.floor(r/1e3)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;
+ if(mini){mini.hidden=false;mini.innerHTML=r<=0?'بدأ':'<bdi dir="rtl">'+(d?d+' يوم':'')+'</bdi><bdi dir="ltr">'+pad(h)+':'+pad(m)+':'+pad(sc)+'</bdi>'}
+ if(cd){if(!cd.querySelector('.u'))cdBuild(cd);cd.querySelector('#cds').textContent=r<=0?'بدأ الاختبار، بالتوفيق إن شاء الله':'المتبقي على الاختبار: الخميس 11:00 صباحاً';
+  const bs=cd.querySelectorAll('.u b');[d,h,m,sc].forEach((v,i)=>{const x=pad(v);if(bs[i].textContent!==x)bs[i].textContent=x});
+  cd.querySelector('#en').hidden=!(window.Notification&&Notification.permission=='default')}
+ [[1800,'باقي نصف ساعة على الاختبار، جهّز نفسك'],[900,'باقي ربع ساعة على الاختبار'],[0,'بدأ الاختبار الآن، بالتوفيق']].forEach(([k,msg])=>{
+  if(r<=k*1e3&&!fired[k]){fired[k]=1;try{localStorage.setItem(FK,JSON.stringify(fired))}catch(e){}if(r>k*1e3-3e5||k==0&&r>-3e5)notify(msg)}});
  if(r<=0&&fired[0]&&iv){clearInterval(iv);iv=null}}
 let iv=setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 route();tick();
